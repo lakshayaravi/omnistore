@@ -1,0 +1,45 @@
+
+import ProductCard from "./ProductCard";
+import "./ProductGrid.css";
+
+function ProductGrid({ products, loading, error }) {
+  if (loading) {
+    return (
+      <div className="grid-message">
+        <div className="loader"></div>
+        <p>Discovering products...</p>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="grid-message">
+        <h3>Something went wrong</h3>
+        <p>{error}</p>
+      </div>
+    );
+  }
+
+  if (!products.length) {
+    return (
+      <div className="grid-message">
+        <h3>No products found</h3>
+        <p>Try another product name or category.</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="product-grid">
+      {products.map((product) => (
+        <ProductCard
+          key={product.id}
+          product={product}
+        />
+      ))}
+    </div>
+  );
+}
+
+export default ProductGrid;
