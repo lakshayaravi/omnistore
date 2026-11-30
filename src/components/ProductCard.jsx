@@ -25,16 +25,15 @@ function ProductCard({ product }) {
     image ||
     thumbnail ||
     "https://placehold.co/600x600/f2f0eb/333333?text=OmniStore";
-
-  // Format product price
-  const formattedPrice =
-    typeof price === "number"
-      ? price.toLocaleString("en-IN", {
-          style: "currency",
-          currency: product.currency || "USD"
-        })
-      : price;
-
+    
+// Format product price
+const formattedPrice =
+  typeof price === "number"
+    ? price.toLocaleString("en-IN", {
+        style: "currency",
+        currency: "INR"
+      })
+    : price;
   // Wishlist functionality
   function handleWishlist(event) {
     event.preventDefault();
