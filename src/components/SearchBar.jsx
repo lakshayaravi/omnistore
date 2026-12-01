@@ -1,13 +1,26 @@
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useLocation } from "react-router-dom";
 import "./SearchBar.css";
 
 function SearchBar({ onSearch }) {
   const [query, setQuery] = useState("");
+  const location = useLocation();
+
+  // Sync search input with URL
+  useEffect(() => {
+    const params = new URLSearchParams(location.search);
+    setQuery(params.get("search") || "");
+  }, [location.search]);
 
   function handleSubmit(event) {
     event.preventDefault();
     onSearch(query);
+  }
+
+  function handleClear() {
+    setQuery("");
+    onSearch("");
   }
 
   return (
@@ -26,10 +39,7 @@ function SearchBar({ onSearch }) {
         <button
           type="button"
           className="clear-search"
-          onClick={() => {
-            setQuery("");
-            onSearch("");
-          }}
+          onClick={handleClear}
           aria-label="Clear search"
         >
           ×

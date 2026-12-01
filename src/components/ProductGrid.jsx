@@ -2,7 +2,12 @@
 import ProductCard from "./ProductCard";
 import "./ProductGrid.css";
 
-function ProductGrid({ products, loading, error }) {
+function ProductGrid({
+  products,
+  loading,
+  error,
+  onAddToCart
+}) {
   if (loading) {
     return (
       <div className="grid-message">
@@ -36,6 +41,7 @@ function ProductGrid({ products, loading, error }) {
         <ProductCard
           key={product.id}
           product={product}
+          onAddToCart={onAddToCart}
         />
       ))}
     </div>

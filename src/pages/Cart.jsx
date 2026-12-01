@@ -7,15 +7,17 @@ function Cart() {
   const {
     cartItems,
     subtotal,
+    cartCount,
     increaseQuantity,
     decreaseQuantity,
     removeFromCart
   } = useCart();
 
   function formatPrice(price) {
-    return Number(price).toLocaleString("en-IN", {
+    return Number(price || 0).toLocaleString("en-IN", {
       style: "currency",
-      currency: "USD"
+      currency: "INR",
+      maximumFractionDigits: 2
     });
   }
 
@@ -25,11 +27,20 @@ function Cart() {
         ← Continue Shopping
       </Link>
 
-      <h1>Your Shopping Bag</h1>
+      <div className="cart-heading">
+        <div>
+          <h1>Your Shopping Cart</h1>
+          <p className="cart-subtitle">
+            Review your selected products.
+          </p>
+        </div>
 
-      <p className="cart-subtitle">
-        Review your selected products.
-      </p>
+        {cartItems.length > 0 && (
+          <span className="cart-count-label">
+            {cartCount} items
+          </span>
+        )}
+      </div>
 
       {cartItems.length === 0 ? (
         <div className="empty-cart">
@@ -50,6 +61,7 @@ function Cart() {
                   src={item.thumbnail || item.image}
                   alt={item.title}
                   onError={(event) => {
+                    event.currentTarget.onerror = null;
                     event.currentTarget.src =
                       "https://placehold.co/300x300/f2f0eb/333333?text=OmniStore";
                   }}
@@ -58,14 +70,14 @@ function Cart() {
                 <div className="cart-item-info">
                   <span>{item.category}</span>
                   <h3>{item.title}</h3>
-                  <p>{formatPrice(item.price)}</p>
+                  <p>{formatPrice(item.price)} each</p>
 
                   <div className="quantity-control">
                     <button
                       type="button"
                       onClick={() => decreaseQuantity(item.id)}
                       disabled={item.quantity <= 1}
-                      aria-label="Decrease quantity"
+                      aria-label={`Decrease ${item.title} quantity`}
                     >
                       −
                     </button>
@@ -75,7 +87,7 @@ function Cart() {
                     <button
                       type="button"
                       onClick={() => increaseQuantity(item.id)}
-                      aria-label="Increase quantity"
+                      aria-label={`Increase ${item.title} quantity`}
                     >
                       +
                     </button>
@@ -84,7 +96,9 @@ function Cart() {
 
                 <div className="cart-item-end">
                   <strong>
-                    {formatPrice(item.price * item.quantity)}
+                    {formatPrice(
+                      Number(item.price) * Number(item.quantity)
+                    )}
                   </strong>
 
                   <button
@@ -103,13 +117,18 @@ function Cart() {
             <h2>Order Summary</h2>
 
             <div className="summary-row">
+              <span>Total Items</span>
+              <strong>{cartCount}</strong>
+            </div>
+
+            <div className="summary-row">
               <span>Subtotal</span>
               <strong>{formatPrice(subtotal)}</strong>
             </div>
 
             <div className="summary-row">
               <span>Shipping</span>
-              <span>Calculated at checkout</span>
+              <strong className="free-shipping">FREE</strong>
             </div>
 
             <div className="summary-total">

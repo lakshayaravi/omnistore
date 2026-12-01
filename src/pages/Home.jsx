@@ -8,6 +8,7 @@ import {
 
 import CategoryFilter from "../components/CategoryFilter";
 import ProductGrid from "../components/ProductGrid";
+import { useCart } from "../context/CartContext";
 
 import {
   getProducts,
@@ -26,11 +27,21 @@ function Home() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
+  // Live search state
+  const [searchText, setSearchText] = useState("");
+
+  const { addToCart } = useCart();
+
   const location = useLocation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
 
   const searchQuery = searchParams.get("search") || "";
+
+  // Keep local search synchronized with global search
+  useEffect(() => {
+    setSearchText(searchQuery);
+  }, [searchQuery]);
 
   // Load categories
   useEffect(() => {
@@ -124,6 +135,13 @@ function Home() {
     }
   }
 
+  // Live title filtering
+  const filteredProducts = products.filter((product) =>
+    String(product.title || "")
+      .toLowerCase()
+      .includes(searchText.trim().toLowerCase())
+  );
+
   // Scroll to collection
   function handleExplore() {
     document.getElementById("products")?.scrollIntoView({
@@ -135,11 +153,8 @@ function Home() {
   return (
     <div className="store-page">
       <main>
-
-        {/* HERO SECTION */}
         <section className="hero-section" id="home">
           <div className="hero-content">
-
             <span className="hero-label">
               THE WORLD OF SHOPPING
             </span>
@@ -161,7 +176,6 @@ function Home() {
             >
               Explore Collection <span>→</span>
             </button>
-
           </div>
 
           <div className="hero-decoration">
@@ -176,9 +190,7 @@ function Home() {
           </div>
         </section>
 
-        {/* PRODUCT COLLECTION */}
         <section className="collection-section" id="products">
-
           <div className="section-heading">
             <div>
               <span className="section-label">
@@ -186,8 +198,8 @@ function Home() {
               </span>
 
               <h2>
-                {searchQuery
-                  ? `Results for "${searchQuery}"`
+                {searchText
+                  ? `Results for "${searchText}"`
                   : "Find your next favourite."}
               </h2>
             </div>
@@ -195,6 +207,27 @@ function Home() {
             <p>
               Carefully discovered. Beautifully presented.
             </p>
+          </div>
+
+          {/* Live product search */}
+          <div className="collection-search">
+            <input
+              type="search"
+              placeholder="Search products by title..."
+              value={searchText}
+              onChange={(event) => setSearchText(event.target.value)}
+              aria-label="Filter products by title"
+            />
+
+            {searchText && (
+              <button
+                type="button"
+                onClick={() => setSearchText("")}
+                aria-label="Clear product filter"
+              >
+                Clear
+              </button>
+            )}
           </div>
 
           <div id="categories">
@@ -206,13 +239,12 @@ function Home() {
           </div>
 
           <ProductGrid
-            products={products}
+            products={filteredProducts}
             loading={loading}
             error={error}
+            onAddToCart={addToCart}
           />
-
         </section>
-
       </main>
     </div>
   );

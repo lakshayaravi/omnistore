@@ -14,19 +14,15 @@ function Header() {
   const location = useLocation();
   const navigate = useNavigate();
 
-  // Global product search
   function handleSearch(searchTerm) {
     const query = searchTerm.trim();
 
     navigate({
       pathname: "/",
-      search: query
-        ? `?search=${encodeURIComponent(query)}`
-        : ""
+      search: query ? `?search=${encodeURIComponent(query)}` : ""
     });
   }
 
-  // Navigate to Home or Discover sections
   function navigateToSection(sectionId) {
     if (location.pathname === "/") {
       document.getElementById(sectionId)?.scrollIntoView({
@@ -50,7 +46,6 @@ function Header() {
     <header className="navbar">
       <div className="navbar-container">
 
-        {/* BRAND */}
         <Link
           to="/"
           className="navbar-brand"
@@ -65,9 +60,7 @@ function Header() {
           <span className="brand-name">OMNISTORE</span>
         </Link>
 
-        {/* NAVIGATION */}
         <nav className="navbar-links">
-
           <button
             type="button"
             className={
@@ -94,12 +87,9 @@ function Header() {
           >
             Orders
           </Link>
-
         </nav>
 
-        {/* ACTIONS */}
         <div className="navbar-actions">
-
           <div className="navbar-search">
             <SearchBar onSearch={handleSearch} />
           </div>
@@ -109,15 +99,10 @@ function Header() {
             className={`nav-icon-link ${
               isActive("/wishlist") ? "nav-active" : ""
             }`}
-            aria-label="Wishlist"
+            aria-label={`Wishlist, ${wishlistCount} items`}
           >
             ♡
-
-            {wishlistCount > 0 && (
-              <span className="nav-count">
-                {wishlistCount}
-              </span>
-            )}
+            <span className="nav-count">{wishlistCount}</span>
           </Link>
 
           <Link
@@ -125,15 +110,10 @@ function Header() {
             className={`nav-icon-link ${
               isActive("/cart") ? "nav-active" : ""
             }`}
-            aria-label="Shopping cart"
+            aria-label={`Shopping cart, ${cartCount} items`}
           >
             🛍️
-
-            {cartCount > 0 && (
-              <span className="nav-count">
-                {cartCount}
-              </span>
-            )}
+            <span className="nav-count">{cartCount}</span>
           </Link>
 
           <Link
@@ -144,7 +124,6 @@ function Header() {
           >
             My Account
           </Link>
-
         </div>
 
       </div>

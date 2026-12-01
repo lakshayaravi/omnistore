@@ -6,7 +6,11 @@ const CartContext = createContext(null);
 export function CartProvider({ children }) {
   const [cartItems, setCartItems] = useState(() => {
     try {
-      return JSON.parse(localStorage.getItem("omnistore_cart")) || [];
+      const savedCart = JSON.parse(
+        localStorage.getItem("omnistore_cart")
+      );
+
+      return Array.isArray(savedCart) ? savedCart : [];
     } catch {
       return [];
     }
@@ -67,12 +71,13 @@ export function CartProvider({ children }) {
   }
 
   const cartCount = cartItems.reduce(
-    (total, item) => total + item.quantity,
+    (total, item) => total + Number(item.quantity || 0),
     0
   );
 
   const subtotal = cartItems.reduce(
-    (total, item) => total + Number(item.price) * item.quantity,
+    (total, item) =>
+      total + Number(item.price || 0) * Number(item.quantity || 0),
     0
   );
 

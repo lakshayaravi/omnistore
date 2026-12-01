@@ -217,3 +217,48 @@
   opacity: 0.4;
   cursor: not-allowed;
 }
+
+.cart-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.cart-count-label {
+  background: #172b43;
+  color: white;
+  padding: 9px 16px;
+  border-radius: 30px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.quantity-control button:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.add-to-cart-button:focus-visible,
+.quantity-control button:focus-visible,
+.remove-item:focus-visible {
+  outline: 3px solid #d99a3d;
+  outline-offset: 3px;
+}
+
+@media (max-width: 600px) {
+  .cart-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+}
+
+.free-shipping {
+  color: #16834a;
+  font-weight: 700;
+}
+
+.cart-item-end strong {
+  font-size: 16px;
+}
