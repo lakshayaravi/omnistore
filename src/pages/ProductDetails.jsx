@@ -2,7 +2,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 
-import { getProductById } from "../services/productService";
 import { useCart } from "../context/CartContext";
 import { useWishlist } from "../context/WishlistContext";
 
@@ -24,34 +23,53 @@ function ProductDetails() {
 
   const [quantity, setQuantity] = useState(1);
   const [message, setMessage] = useState("");
+  const [selectedImage, setSelectedImage] = useState("");
 
-  // Load product details
+  // Fetch individual product using URL parameter
   useEffect(() => {
-    let isMounted = true;
+    const controller = new AbortController();
 
     async function loadProduct() {
-      setLoading(true);
-      setError("");
-      setProduct(null);
-      setQuantity(1);
-      setMessage("");
-
       try {
-        const result = await getProductById(id);
+        setLoading(true);
+        setError("");
+        setProduct(null);
+        setSelectedImage("");
+        setQuantity(1);
+        setMessage("");
 
-        if (!isMounted) return;
+        const response = await fetch(
+          `https://dummyjson.com/products/${encodeURIComponent(id)}`,
+          { signal: controller.signal }
+        );
 
-        if (!result) {
-          setError("Product not found.");
-        } else {
-          setProduct(result);
+        if (!response.ok) {
+          if (response.status === 404) {
+            throw new Error("Product not found.");
+          }
+
+          throw new Error("Unable to load product details.");
         }
-      } catch {
-        if (isMounted) {
-          setError("Unable to load product details. Please try again.");
+
+        const data = await response.json();
+
+        setProduct(data);
+
+        setSelectedImage(
+          data.thumbnail ||
+          data.images?.[0] ||
+          ""
+        );
+      } catch (err) {
+        if (err.name !== "AbortError") {
+          console.error("Product details error:", err);
+
+          setError(
+            err.message || "Unable to load product details. Please try again."
+          );
         }
       } finally {
-        if (isMounted) {
+        if (!controller.signal.aborted) {
           setLoading(false);
         }
       }
@@ -60,7 +78,7 @@ function ProductDetails() {
     loadProduct();
 
     return () => {
-      isMounted = false;
+      controller.abort();
     };
   }, [id]);
 
@@ -89,19 +107,23 @@ function ProductDetails() {
 
   const saved = isInWishlist(product.id);
 
+  const productImages = [
+    ...new Set([
+      product.thumbnail,
+      ...(product.images || [])
+    ].filter(Boolean))
+  ];
+
   const image =
+    selectedImage ||
     product.thumbnail ||
-    product.image ||
     "https://placehold.co/600x600/f2f0eb/333333?text=OmniStore";
 
-  // Format price
-  const price =
-    typeof product.price === "number"
-      ? product.price.toLocaleString("en-IN", {
-          style: "currency",
-          currency: product.currency || "USD"
-        })
-      : product.price;
+  // Format product price
+  const price = Number(product.price).toLocaleString("en-US", {
+    style: "currency",
+    currency: "USD"
+  });
 
   // Add product to cart
   function handleAddToCart() {
@@ -153,12 +175,12 @@ function ProductDetails() {
       {/* PRODUCT DETAILS */}
       <section className="details-container">
 
-        {/* PRODUCT IMAGE */}
+        {/* PRODUCT IMAGE GALLERY */}
         <div className="details-image">
 
-          {product.onSale && (
+          {product.discountPercentage > 0 && (
             <span className="details-sale-badge">
-              SPECIAL OFFER
+              {Math.round(product.discountPercentage)}% OFF
             </span>
           )}
 
@@ -172,6 +194,27 @@ function ProductDetails() {
             }}
           />
 
+          {productImages.length > 1 && (
+            <div className="details-image-gallery">
+              {productImages.map((productImage, index) => (
+                <button
+                  key={`${product.id}-image-${index}`}
+                  type="button"
+                  className={`details-thumbnail ${
+                    selectedImage === productImage ? "active" : ""
+                  }`}
+                  onClick={() => setSelectedImage(productImage)}
+                  aria-label={`View product image ${index + 1}`}
+                  aria-pressed={selectedImage === productImage}
+                >
+                  <img
+                    src={productImage}
+                    alt={`${product.title} ${index + 1}`}
+                  />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* PRODUCT INFORMATION */}
@@ -186,6 +229,9 @@ function ProductDetails() {
           <div className="details-rating">
             <span>★</span>
             {product.rating || "New"}
+            {product.reviews?.length > 0 && (
+              <span> ({product.reviews.length} reviews)</span>
+            )}
           </div>
 
           <h2 className="details-price">
@@ -197,13 +243,15 @@ function ProductDetails() {
               "Discover more about this carefully selected product."}
           </p>
 
+          <p className="details-brand">
+  <strong>Brand:</strong> {product.brand}
+</p>
+
           {/* QUANTITY */}
           <div className="details-quantity">
-
             <span>Quantity</span>
 
             <div className="quantity-controls">
-
               <button
                 type="button"
                 onClick={decreaseQuantity}
@@ -223,13 +271,11 @@ function ProductDetails() {
               >
                 +
               </button>
-
             </div>
           </div>
 
           {/* ACTION BUTTONS */}
           <div className="details-actions">
-
             <button
               type="button"
               className="add-cart-button"
@@ -253,7 +299,6 @@ function ProductDetails() {
             >
               {saved ? "♥" : "♡"}
             </button>
-
           </div>
 
           {/* FEEDBACK */}
@@ -265,24 +310,17 @@ function ProductDetails() {
 
           {/* PRODUCT BENEFITS */}
           <div className="details-extra">
-
             <p>✦ Curated product discovery</p>
-
             <p>✦ Explore products from different categories</p>
-
             <p>✦ Convenient cart and wishlist management</p>
-
           </div>
 
-          {/* RETURN TO COLLECTION */}
           <Link to="/" className="continue-shopping-link">
             Continue exploring →
           </Link>
 
         </div>
-
       </section>
-
     </main>
   );
 }

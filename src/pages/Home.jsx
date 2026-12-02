@@ -1,5 +1,5 @@
 
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   useLocation,
   useNavigate,
@@ -10,24 +10,14 @@ import CategoryFilter from "../components/CategoryFilter";
 import ProductGrid from "../components/ProductGrid";
 import { useCart } from "../context/CartContext";
 
-import {
-  getProducts,
-  searchProducts,
-  getCategories,
-  getProductsByCategory
-} from "../services/productService";
-
 import "./Home.css";
 
-function Home() {
-  const [products, setProducts] = useState([]);
-  const [categories, setCategories] = useState([]);
+function Home({
+  products = [],
+  loading = false,
+  error = ""
+}) {
   const [selectedCategory, setSelectedCategory] = useState("all");
-
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-
-  // Live search state
   const [searchText, setSearchText] = useState("");
 
   const { addToCart } = useCart();
@@ -38,59 +28,17 @@ function Home() {
 
   const searchQuery = searchParams.get("search") || "";
 
-  // Keep local search synchronized with global search
+  // Sync local search with global header search
   useEffect(() => {
     setSearchText(searchQuery);
   }, [searchQuery]);
 
-  // Load categories
-  useEffect(() => {
-    async function loadCategories() {
-      try {
-        const categoryData = await getCategories();
-        setCategories(categoryData);
-      } catch {
-        setError("Unable to load categories.");
-      }
-    }
-
-    loadCategories();
-  }, []);
-
-  // Load products and handle global search
-  useEffect(() => {
-    let isMounted = true;
-
-    async function loadProducts() {
-      try {
-        setLoading(true);
-        setError("");
-        setSelectedCategory("all");
-
-        const results = searchQuery.trim()
-          ? await searchProducts(searchQuery.trim())
-          : await getProducts();
-
-        if (isMounted) {
-          setProducts(results);
-        }
-      } catch {
-        if (isMounted) {
-          setError("Unable to load products. Please try again.");
-        }
-      } finally {
-        if (isMounted) {
-          setLoading(false);
-        }
-      }
-    }
-
-    loadProducts();
-
-    return () => {
-      isMounted = false;
-    };
-  }, [searchQuery]);
+  // Get categories from API products
+  const categories = useMemo(() => {
+    return [...new Set(
+      products.map((product) => product.category).filter(Boolean)
+    )].sort();
+  }, [products]);
 
   // Handle navigation scrolling
   useEffect(() => {
@@ -114,33 +62,28 @@ function Home() {
   }, [location.state, navigate]);
 
   // Filter products by category
-  async function handleCategoryChange(category) {
+  function handleCategoryChange(category) {
     setSelectedCategory(category);
-    setLoading(true);
-    setError("");
-
-    try {
-      const results =
-        category === "all"
-          ? searchQuery.trim()
-            ? await searchProducts(searchQuery.trim())
-            : await getProducts()
-          : await getProductsByCategory(category);
-
-      setProducts(results);
-    } catch {
-      setError("Unable to load this category.");
-    } finally {
-      setLoading(false);
-    }
   }
 
-  // Live title filtering
-  const filteredProducts = products.filter((product) =>
-    String(product.title || "")
-      .toLowerCase()
-      .includes(searchText.trim().toLowerCase())
-  );
+  // Filter products by search and category
+  const filteredProducts = useMemo(() => {
+    return products.filter((product) => {
+      const matchesCategory =
+        selectedCategory === "all" ||
+        product.category === selectedCategory;
+
+      const searchValue = searchText.trim().toLowerCase();
+
+      const matchesSearch =
+        !searchValue ||
+        `${product.title} ${product.category} ${product.brand || ""}`
+          .toLowerCase()
+          .includes(searchValue);
+
+      return matchesCategory && matchesSearch;
+    });
+  }, [products, selectedCategory, searchText]);
 
   // Scroll to collection
   function handleExplore() {
@@ -230,6 +173,7 @@ function Home() {
             )}
           </div>
 
+          {/* Category filter */}
           <div id="categories">
             <CategoryFilter
               categories={categories}
@@ -238,12 +182,19 @@ function Home() {
             />
           </div>
 
+          {/* Product grid */}
           <ProductGrid
             products={filteredProducts}
             loading={loading}
             error={error}
             onAddToCart={addToCart}
           />
+
+          {!loading && !error && filteredProducts.length === 0 && (
+            <p className="no-products-message">
+              No products found. Try another search or category.
+            </p>
+          )}
         </section>
       </main>
     </div>

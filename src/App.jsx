@@ -1,4 +1,6 @@
 
+import { useEffect, useState } from "react";
+
 import {
   BrowserRouter,
   Routes,
@@ -24,21 +26,66 @@ import Account from "./pages/Account";
 import "./App.css";
 
 function App() {
+  const [products, setProducts] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  // Fetch 30 products from DummyJSON API
+  useEffect(() => {
+    async function loadProducts() {
+      try {
+        setLoading(true);
+        setError("");
+
+        const response = await fetch(
+          "https://dummyjson.com/products?limit=30"
+        );
+
+        if (!response.ok) {
+          throw new Error("Failed to fetch products.");
+        }
+
+        const data = await response.json();
+
+        if (!Array.isArray(data.products)) {
+          throw new Error("Invalid product data.");
+        }
+
+        setProducts(data.products);
+      } catch (err) {
+        console.error("Product API error:", err);
+        setError(
+          "We couldn't load products right now. Please check your internet connection and try again later."
+        );
+      } finally {
+        setLoading(false);
+      }
+    }
+
+    loadProducts();
+  }, []);
+
   return (
     <BrowserRouter>
       <CartProvider>
         <WishlistProvider>
-
           <div className="app-layout">
 
-            {/* GLOBAL HEADER */}
             <Header />
 
-            {/* PAGE ROUTES */}
             <div className="app-content">
               <Routes>
 
-                <Route path="/" element={<Home />} />
+                <Route
+                  path="/"
+                  element={
+                    <Home
+                      products={products}
+                      loading={loading}
+                      error={error}
+                    />
+                  }
+                />
 
                 <Route
                   path="/product/:id"
@@ -60,7 +107,6 @@ function App() {
 
                 <Route path="/account" element={<Account />} />
 
-                {/* 404 PAGE */}
                 <Route
                   path="*"
                   element={
@@ -75,11 +121,9 @@ function App() {
               </Routes>
             </div>
 
-            {/* GLOBAL FOOTER */}
             <Footer />
 
           </div>
-
         </WishlistProvider>
       </CartProvider>
     </BrowserRouter>

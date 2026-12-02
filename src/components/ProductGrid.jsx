@@ -3,23 +3,23 @@ import ProductCard from "./ProductCard";
 import "./ProductGrid.css";
 
 function ProductGrid({
-  products,
+  products = [],
   loading,
   error,
   onAddToCart
 }) {
   if (loading) {
     return (
-      <div className="grid-message">
+      <div className="grid-message" role="status">
         <div className="loader"></div>
-        <p>Discovering products...</p>
+        <p>Loading products...</p>
       </div>
     );
   }
 
   if (error) {
     return (
-      <div className="grid-message">
+      <div className="grid-message" role="alert">
         <h3>Something went wrong</h3>
         <p>{error}</p>
       </div>

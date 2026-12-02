@@ -170,6 +170,42 @@ Screenshots of the application can be added to the `screenshots/` folder.
 
 ![Wishlist](screenshots/wishlist.png.jpeg)
 
+Week 3 – Real Products, Detail Pages & Routing
+
+This week focused on integrating real product data and implementing dynamic product navigation.
+
+Features Implemented
+
+Fetched 30 products from the DummyJSON API.
+
+Implemented API loading and error states.
+
+Integrated dynamic product detail pages using React Router.
+
+Used the /product/:id route to display individual products.
+
+Displayed product images, descriptions, ratings, and prices.
+
+Added product not-found error handling.
+
+Implemented a 404 page for invalid routes.
+
+Tested direct URL access and page refresh functionality.
+
+API Integration
+
+Products API:
+
+https://dummyjson.com/products?limit=30
+
+Single Product API:
+
+https://dummyjson.com/products/1
+
+Categories API:
+
+https://dummyjson.com/products/categories
+
 ## Learning Outcomes
 
 Through this project, I gained practical experience in:
