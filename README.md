@@ -119,7 +119,7 @@ Add your project screenshots here:
 
 Deployed using Netlify.
 
-Live Demo: YOUR_DEPLOYED_WEBSITE_URL
+Live Demo: https://omnistore-rlakshaya.netlify.app/
 
 ## Developer
 
