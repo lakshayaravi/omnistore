@@ -94,11 +94,26 @@ Successful checkout generates a demo order ID and saves the order locally.
 
 Add your project screenshots here:
 
-- Home page
-- Product details
-- Shopping cart
-- Checkout page
-- Order confirmation
+
+## 📸 Project Screenshots
+
+### 🏠 Homepage
+![OmniStore Homepage](./screenshots/pic 1.jpeg)
+
+### 🛍️ Products
+![Products Page](./screenshots/pic 2.jpeg)
+
+### 📦 Product Details
+![Product Details](./screenshots/pic 3.jpeg)
+
+### ❤️ Wishlist
+![Wishlist Page](./screenshots/pic 4.jpeg)
+
+### 🛒 Shopping Cart
+![Shopping Cart](./screenshots/pic 5.jpeg)
+
+### 💳 Checkout
+![Checkout Page](./screenshots/pic 6.jpeg)
 
 ## Deployment
 
