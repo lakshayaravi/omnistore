@@ -1,9 +1,7 @@
 
 import { Link } from "react-router-dom";
-import { useState } from "react";
-
+import { useEffect, useState } from "react";
 import { useWishlist } from "../context/WishlistContext";
-
 import "./ProductCard.css";
 
 function ProductCard({ product, onAddToCart }) {
@@ -12,27 +10,43 @@ function ProductCard({ product, onAddToCart }) {
     title,
     price,
     category,
-    image,
+    images,
     thumbnail,
     rating,
-    onSale
+    discountPercentage,
+    reviews,
+    brand
   } = product;
 
   const { toggleWishlist, isInWishlist } = useWishlist();
-
   const [added, setAdded] = useState(false);
+  const [imageLoaded, setImageLoaded] = useState(false);
 
   const saved = isInWishlist(id);
-
-  const productImage =
-    image ||
+  const image =
+    images?.[0] ||
     thumbnail ||
-    "https://placehold.co/600x600/f2f0eb/333333?text=OmniStore";
+    "https://placehold.co/500x500/f4f5f7/555?text=OmniStore";
 
-  const formattedPrice = Number(price).toLocaleString("en-IN", {
-    style: "currency",
-    currency: "INR"
-  });
+  const discount = Number(discountPercentage) || 0;
+  const originalPrice =
+    discount > 0 ? price / (1 - discount / 100) : price;
+
+  const formatPrice = (value) =>
+    Number(value).toLocaleString("en-US", {
+      style: "currency",
+      currency: "USD"
+    });
+
+  const reviewCount = Array.isArray(reviews) ? reviews.length : 0;
+  const ratingValue = Number(rating) || 0;
+
+  useEffect(() => {
+    if (!added) return;
+
+    const timer = setTimeout(() => setAdded(false), 1500);
+    return () => clearTimeout(timer);
+  }, [added]);
 
   function handleWishlist(event) {
     event.preventDefault();
@@ -41,14 +55,9 @@ function ProductCard({ product, onAddToCart }) {
   }
 
   function handleAddToCart() {
-    if (!onAddToCart) return;
-
+    if (!onAddToCart || added) return;
     onAddToCart(product);
     setAdded(true);
-
-    setTimeout(() => {
-      setAdded(false);
-    }, 1500);
   }
 
   return (
@@ -56,22 +65,26 @@ function ProductCard({ product, onAddToCart }) {
       <div className="product-image-container">
         <Link
           to={`/product/${id}`}
-          className="product-card-link"
+          className="product-image-link"
           aria-label={`View ${title}`}
         >
-          {onSale && (
-            <span className="sale-badge">SALE</span>
+          {discount > 0 && (
+            <span className="sale-badge">
+              {Math.round(discount)}% OFF
+            </span>
           )}
 
           <img
-            src={productImage}
+            src={image}
             alt={title}
-            className="product-image"
+            className={`product-image ${imageLoaded ? "image-loaded" : ""}`}
             loading="lazy"
+            onLoad={() => setImageLoaded(true)}
             onError={(event) => {
               event.currentTarget.onerror = null;
               event.currentTarget.src =
-                "https://placehold.co/600x600/f2f0eb/333333?text=OmniStore";
+                "https://placehold.co/500x500/f4f5f7/555?text=OmniStore";
+              setImageLoaded(true);
             }}
           />
         </Link>
@@ -80,11 +93,7 @@ function ProductCard({ product, onAddToCart }) {
           type="button"
           className={`wishlist-button ${saved ? "saved" : ""}`}
           onClick={handleWishlist}
-          aria-label={
-            saved
-              ? `Remove ${title} from wishlist`
-              : `Add ${title} to wishlist`
-          }
+          aria-label={saved ? "Remove from wishlist" : "Add to wishlist"}
           aria-pressed={saved}
         >
           {saved ? "♥" : "♡"}
@@ -92,34 +101,49 @@ function ProductCard({ product, onAddToCart }) {
       </div>
 
       <div className="product-info">
-        <span className="product-category">
-          {category}
-        </span>
+        <div className="product-meta">
+          <span className="product-category">
+            {category?.replace(/-/g, " ")}
+          </span>
+          {brand && <span className="product-brand">{brand}</span>}
+        </div>
 
-        <Link
-          to={`/product/${id}`}
-          className="product-card-link"
-        >
+        <Link to={`/product/${id}`} className="product-title-link">
           <h3 title={title}>{title}</h3>
         </Link>
 
-        <div className="product-bottom">
-          <span className="product-price">
-            {formattedPrice}
+        <div className="product-review">
+          <span className="rating-value">
+            {ratingValue.toFixed(1)}
           </span>
-
-          <span className="product-rating">
-            ★ {rating || "New"}
+          <span className="rating-stars">★</span>
+          <span className="review-count">
+            {reviewCount > 0 ? `${reviewCount} reviews` : "Customer rating"}
           </span>
         </div>
 
+        <div className="product-pricing">
+          <span className="product-price">{formatPrice(price)}</span>
+          {discount > 0 && (
+            <span className="original-price">
+              {formatPrice(originalPrice)}
+            </span>
+          )}
+        </div>
+
+        {discount > 0 && (
+          <p className="discount-label">
+            You save {Math.round(discount)}%
+          </p>
+        )}
+
         <button
           type="button"
-          className="add-to-cart-button"
+          className={`add-to-cart-button ${added ? "cart-added" : ""}`}
           onClick={handleAddToCart}
-          disabled={!onAddToCart}
+          disabled={!onAddToCart || added}
         >
-          {added ? "✓ Added to Cart" : "Add to Cart"}
+          {added ? "✓ Added to Cart" : "＋ Add to Cart"}
         </button>
       </div>
     </article>

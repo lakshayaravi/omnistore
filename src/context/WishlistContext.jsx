@@ -1,37 +1,59 @@
 
-import { createContext, useContext, useEffect, useState } from "react";
+import {
+  createContext,
+  useContext,
+  useEffect,
+  useState
+} from "react";
 
 const WishlistContext = createContext(null);
+const WISHLIST_STORAGE_KEY = "omnistore_wishlist";
+
+function getSavedWishlist() {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(WISHLIST_STORAGE_KEY) || "[]"
+    );
+
+    if (!Array.isArray(saved)) return [];
+
+    return saved.filter(
+      (item) => item && item.id !== undefined
+    );
+  } catch {
+    return [];
+  }
+}
 
 export function WishlistProvider({ children }) {
-  const [wishlistItems, setWishlistItems] = useState(() => {
-    try {
-      return JSON.parse(localStorage.getItem("omnistore_wishlist")) || [];
-    } catch {
-      return [];
-    }
-  });
+  const [wishlistItems, setWishlistItems] = useState(
+    getSavedWishlist
+  );
 
   useEffect(() => {
-    localStorage.setItem(
-      "omnistore_wishlist",
-      JSON.stringify(wishlistItems)
-    );
+    try {
+      localStorage.setItem(
+        WISHLIST_STORAGE_KEY,
+        JSON.stringify(wishlistItems)
+      );
+    } catch (error) {
+      console.error("Unable to save wishlist:", error);
+    }
   }, [wishlistItems]);
 
   function toggleWishlist(product) {
-    setWishlistItems((currentItems) => {
-      const alreadySaved = currentItems.some(
+    if (!product || product.id === undefined) return;
+
+    setWishlistItems((items) => {
+      const exists = items.some(
         (item) => String(item.id) === String(product.id)
       );
 
-      if (alreadySaved) {
-        return currentItems.filter(
-          (item) => String(item.id) !== String(product.id)
-        );
-      }
-
-      return [...currentItems, product];
+      return exists
+        ? items.filter(
+            (item) => String(item.id) !== String(product.id)
+          )
+        : [...items, product];
     });
   }
 
@@ -42,10 +64,8 @@ export function WishlistProvider({ children }) {
   }
 
   function removeFromWishlist(id) {
-    setWishlistItems((currentItems) =>
-      currentItems.filter(
-        (item) => String(item.id) !== String(id)
-      )
+    setWishlistItems((items) =>
+      items.filter((item) => String(item.id) !== String(id))
     );
   }
 
@@ -70,7 +90,9 @@ export function useWishlist() {
   const context = useContext(WishlistContext);
 
   if (!context) {
-    throw new Error("useWishlist must be used inside WishlistProvider");
+    throw new Error(
+      "useWishlist must be used inside WishlistProvider"
+    );
   }
 
   return context;

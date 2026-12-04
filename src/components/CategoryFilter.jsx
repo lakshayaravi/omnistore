@@ -1,33 +1,46 @@
+
 import "./CategoryFilter.css";
 
+function formatCategory(category) {
+  return category
+    .replace(/-/g, " ")
+    .replace(/\b\w/g, (letter) => letter.toUpperCase());
+}
+
 function CategoryFilter({
-  categories,
+  categories = [],
   selectedCategory,
   onCategoryChange
 }) {
+  const uniqueCategories = [...new Set(categories)];
+
   return (
-    <div className="category-filter">
+    <nav className="category-filter" aria-label="Product categories">
       <button
-        className={selectedCategory === "all" ? "category-btn active" : "category-btn"}
+        type="button"
+        className={`category-btn ${
+          selectedCategory === "all" ? "active" : ""
+        }`}
         onClick={() => onCategoryChange("all")}
+        aria-pressed={selectedCategory === "all"}
       >
         All Products
       </button>
 
-      {categories.map((category) => (
+      {uniqueCategories.map((category) => (
         <button
+          type="button"
           key={category}
-          className={
-            selectedCategory === category
-              ? "category-btn active"
-              : "category-btn"
-          }
+          className={`category-btn ${
+            selectedCategory === category ? "active" : ""
+          }`}
           onClick={() => onCategoryChange(category)}
+          aria-pressed={selectedCategory === category}
         >
-          {category.replaceAll("-", " ")}
+          {formatCategory(category)}
         </button>
       ))}
-    </div>
+    </nav>
   );
 }
 

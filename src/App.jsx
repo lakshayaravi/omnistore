@@ -5,7 +5,8 @@ import {
   BrowserRouter,
   Routes,
   Route,
-  Link
+  Link,
+  useLocation
 } from "react-router-dom";
 
 import { CartProvider } from "./context/CartContext";
@@ -25,20 +26,35 @@ import Account from "./pages/Account";
 
 import "./App.css";
 
-function App() {
+function PageTransition({ children }) {
+  const location = useLocation();
+
+  return (
+    <div
+      key={`${location.pathname}${location.search}`}
+      className="page-transition"
+    >
+      {children}
+    </div>
+  );
+}
+
+function StoreContent() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
-  // Fetch 30 products from DummyJSON API
   useEffect(() => {
+    const controller = new AbortController();
+
     async function loadProducts() {
       try {
         setLoading(true);
         setError("");
 
         const response = await fetch(
-          "https://dummyjson.com/products?limit=30"
+          "https://dummyjson.com/products?limit=30",
+          { signal: controller.signal }
         );
 
         if (!response.ok) {
@@ -53,77 +69,86 @@ function App() {
 
         setProducts(data.products);
       } catch (err) {
-        console.error("Product API error:", err);
-        setError(
-          "We couldn't load products right now. Please check your internet connection and try again later."
-        );
+        if (err.name !== "AbortError") {
+          console.error("Product API error:", err);
+          setError("We couldn't load products. Please try again.");
+        }
       } finally {
-        setLoading(false);
+        if (!controller.signal.aborted) {
+          setLoading(false);
+        }
       }
     }
 
     loadProducts();
+
+    return () => controller.abort();
   }, []);
 
+  return (
+    <div className="app-layout">
+      <Header />
+
+      <main className="app-content">
+        <PageTransition>
+          <Routes>
+            <Route
+              path="/"
+              element={
+                <Home
+                  products={products}
+                  loading={loading}
+                  error={error}
+                />
+              }
+            />
+
+            <Route
+              path="/product/:id"
+              element={<ProductDetails />}
+            />
+
+            <Route path="/cart" element={<Cart />} />
+
+            <Route path="/wishlist" element={<Wishlist />} />
+
+            <Route path="/checkout" element={<Checkout />} />
+
+            <Route path="/orders" element={<OrderHistory />} />
+
+            <Route
+              path="/orders/:orderId"
+              element={<OrderDetails />}
+            />
+
+            <Route path="/account" element={<Account />} />
+
+            <Route
+              path="*"
+              element={
+                <section className="not-found">
+                  <span>404</span>
+                  <h1>Oops! Lost in shopping?</h1>
+                  <p>The page you're looking for doesn't exist.</p>
+                  <Link to="/">Back to OmniStore</Link>
+                </section>
+              }
+            />
+          </Routes>
+        </PageTransition>
+      </main>
+
+      <Footer />
+    </div>
+  );
+}
+
+function App() {
   return (
     <BrowserRouter>
       <CartProvider>
         <WishlistProvider>
-          <div className="app-layout">
-
-            <Header />
-
-            <div className="app-content">
-              <Routes>
-
-                <Route
-                  path="/"
-                  element={
-                    <Home
-                      products={products}
-                      loading={loading}
-                      error={error}
-                    />
-                  }
-                />
-
-                <Route
-                  path="/product/:id"
-                  element={<ProductDetails />}
-                />
-
-                <Route path="/cart" element={<Cart />} />
-
-                <Route path="/wishlist" element={<Wishlist />} />
-
-                <Route path="/checkout" element={<Checkout />} />
-
-                <Route path="/orders" element={<OrderHistory />} />
-
-                <Route
-                  path="/orders/:orderId"
-                  element={<OrderDetails />}
-                />
-
-                <Route path="/account" element={<Account />} />
-
-                <Route
-                  path="*"
-                  element={
-                    <main className="not-found">
-                      <h1>404</h1>
-                      <p>Oops! This page could not be found.</p>
-                      <Link to="/">Return to OmniStore</Link>
-                    </main>
-                  }
-                />
-
-              </Routes>
-            </div>
-
-            <Footer />
-
-          </div>
+          <StoreContent />
         </WishlistProvider>
       </CartProvider>
     </BrowserRouter>

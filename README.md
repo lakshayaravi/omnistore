@@ -1,240 +1,111 @@
-# OmniStore – Premium Online Shopping Experience
+# OmniStore – Modern E-Commerce Platform
 
-OmniStore is a modern, responsive e-commerce frontend application built using React.js and Vite. It provides a premium shopping interface where users can discover products, search and filter items, view product details, manage their shopping cart and wishlist, and explore a demo checkout experience.
-
-## Project Overview
-
-OmniStore is designed with a clean, minimalist interface using an elegant ivory, white, charcoal, and bronze colour palette.
-
-The project demonstrates reusable React components, state management, routing, API integration, and responsive web design.
+A responsive e-commerce web application built with React, Vite and modern frontend technologies.
 
 ## Features
 
-- **Product Discovery** – Browse and explore available products.
-- **Product Search** – Search for products by name.
-- **Category Filtering** – Filter products based on categories.
-- **Product Details** – View individual product information.
-- **Shopping Cart** – Add, remove, and manage cart items.
-- **Wishlist** – Save and manage favourite products.
-- **Checkout** – Explore a demo checkout workflow.
-- **Order History** – View order records and order details.
-- **Account Page** – Access the account interface.
-- **Responsive Design** – Supports desktop and mobile screens.
-- **Reusable Components** – Maintainable component-based architecture.
+- Product listing with API integration
+- Individual product details
+- Shopping cart using React Context API
+- Add, remove and update cart quantities
+- Persistent cart using LocalStorage
+- Wishlist functionality
+- Checkout form with field-level validation
+- Shipping and payment selection (demo only)
+- Order confirmation with unique order ID
+- Order history and order details
+- Responsive user interface
 
-## Technologies Used
+## Tech Stack
 
 - React.js
-- JavaScript (ES6+)
-- HTML5
-- CSS3
-- React Router DOM
-- React Context API
-- React Hooks
-- DummyJSON Products API
 - Vite
-- npm
+- JavaScript
+- React Router DOM
+- Context API
+- CSS3
+- DummyJSON Products API
+- Browser LocalStorage
 
 ## Project Structure
 
 ```text
-omnistore/
-│
-├── public/
-│
-├── screenshots/
-│   ├── homepage.png
-│   ├── products.png
-│   ├── product-details.png
-│   ├── cart.png
-│   └── wishlist.png
-│
-├── src/
-│   │
-│   ├── components/
-│   │   ├── Header.jsx
-│   │   ├── Header.css
-│   │   ├── SearchBar.jsx
-│   │   ├── SearchBar.css
-│   │   ├── CategoryFilter.jsx
-│   │   ├── CategoryFilter.css
-│   │   ├── ProductCard.jsx
-│   │   ├── ProductCard.css
-│   │   ├── ProductGrid.jsx
-│   │   ├── ProductGrid.css
-│   │   ├── Footer.jsx
-│   │   └── Footer.css
-│   │
-│   ├── context/
-│   │   ├── CartContext.jsx
-│   │   └── WishlistContext.jsx
-│   │
-│   ├── data/
-│   │   └── products.js
-│   │
-│   ├── pages/
-│   │   ├── Home.jsx
-│   │   ├── Home.css
-│   │   ├── ProductDetails.jsx
-│   │   ├── ProductDetails.css
-│   │   ├── Cart.jsx
-│   │   ├── Cart.css
-│   │   ├── Wishlist.jsx
-│   │   ├── Wishlist.css
-│   │   ├── Checkout.jsx
-│   │   ├── Checkout.css
-│   │   ├── OrderHistory.jsx
-│   │   ├── OrderHistory.css
-│   │   ├── OrderDetails.jsx
-│   │   ├── OrderDetails.css
-│   │   ├── Account.jsx
-│   │   └── Account.css
-│   │
-│   ├── services/
-│   │   └── productService.js
-│   │
-│   ├── App.jsx
-│   ├── App.css
-│   ├── index.css
-│   └── main.jsx
-│
-├── .gitignore
-├── index.html
-├── package.json
-├── package-lock.json
-├── vite.config.js
-└── README.md
+src/
+├── components/
+├── context/
+│   ├── CartContext.jsx
+│   └── WishlistContext.jsx
+├── pages/
+│   ├── Home.jsx
+│   ├── ProductDetails.jsx
+│   ├── Cart.jsx
+│   ├── Wishlist.jsx
+│   ├── Checkout.jsx
+│   ├── OrderHistory.jsx
+│   ├── OrderDetails.jsx
+│   └── Account.jsx
+├── App.jsx
+└── main.jsx
 ```
 
-## Installation and Setup
+## Installation
 
-### Prerequisites
-
-- Node.js
-- npm
-- Visual Studio Code (recommended)
-
-### 1. Clone the Repository
+1. Clone the repository:
 
 ```bash
 git clone YOUR_GITHUB_REPOSITORY_URL
 ```
 
-### 2. Navigate to the Project Folder
+2. Navigate to the project:
 
 ```bash
 cd omnistore
 ```
 
-### 3. Install Dependencies
+3. Install dependencies:
 
 ```bash
 npm install
 ```
 
-### 4. Start the Development Server
+4. Start the development server:
 
 ```bash
 npm run dev
 ```
 
-### 5. Open the Application
+5. Build for production:
 
-Open the local development URL displayed in your terminal. By default:
-
-```text
-http://localhost:5173/
+```bash
+npm run build
 ```
+
+## Cart & Checkout
+
+The application uses React Context API for global cart management and LocalStorage for cart persistence.
+
+The checkout form validates customer details, including a 10-digit phone number and 6-digit postal code.
+
+Successful checkout generates a demo order ID and saves the order locally.
+
+**Note:** This project is for educational purposes. No real payments are processed.
 
 ## Screenshots
 
-Screenshots of the application can be added to the `screenshots/` folder.
+Add your project screenshots here:
 
-### Homepage
+- Home page
+- Product details
+- Shopping cart
+- Checkout page
+- Order confirmation
 
-![OmniStore Homepage](screenshots/homepage.png.jpeg)
+## Deployment
 
-### Product Listing
+Deployed using Netlify.
 
-![OmniStore Products](screenshots/products.png.jpeg)
+Live Demo: YOUR_DEPLOYED_WEBSITE_URL
 
-### Product Details
+## Developer
 
-![Product Details](screenshots/product-details.png.jpeg)
-
-### Shopping Cart
-
-![Shopping Cart](screenshots/cart.png.jpeg)
-
-### Wishlist
-
-![Wishlist](screenshots/wishlist.png.jpeg)
-
-Week 3 – Real Products, Detail Pages & Routing
-
-This week focused on integrating real product data and implementing dynamic product navigation.
-
-Features Implemented
-
-Fetched 30 products from the DummyJSON API.
-
-Implemented API loading and error states.
-
-Integrated dynamic product detail pages using React Router.
-
-Used the /product/:id route to display individual products.
-
-Displayed product images, descriptions, ratings, and prices.
-
-Added product not-found error handling.
-
-Implemented a 404 page for invalid routes.
-
-Tested direct URL access and page refresh functionality.
-
-API Integration
-
-Products API:
-
-https://dummyjson.com/products?limit=30
-
-Single Product API:
-
-https://dummyjson.com/products/1
-
-Categories API:
-
-https://dummyjson.com/products/categories
-
-## Learning Outcomes
-
-Through this project, I gained practical experience in:
-
-- Developing reusable React components.
-- Managing state with React Hooks.
-- Sharing application data using Context API.
-- Implementing page navigation using React Router DOM.
-- Fetching and displaying product data from an API.
-- Creating responsive layouts using CSS.
-- Organising a frontend application using a structured folder architecture.
-- Building interactive user interfaces.
-
-## Project Information
-
-**Project Name:** OmniStore
-
-**Project Type:** E-commerce Frontend Application
-
-**Internship:** SkillMe – Week 1 Project
-
-**Developer:** Lakshaya R
-
-## Future Improvements
-
-- User authentication and registration.
-- Backend and database integration.
-- Secure payment gateway integration.
-- Real order management.
-- Enhanced product recommendations.
-
-
+Built as part of a Full Stack Web Development learning project.
