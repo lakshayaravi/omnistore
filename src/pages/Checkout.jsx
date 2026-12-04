@@ -26,6 +26,12 @@ function Checkout() {
   const [submitError, setSubmitError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  // Coupon states
+  const [couponCode, setCouponCode] = useState("");
+  const [appliedCoupon, setAppliedCoupon] = useState("");
+  const [couponMessage, setCouponMessage] = useState("");
+  const [couponError, setCouponError] = useState(false);
+
   const [customer, setCustomer] = useState({
     fullName: "",
     email: "",
@@ -37,8 +43,39 @@ function Checkout() {
     country: "India"
   });
 
+  // Price calculations
   const shippingCost = shipping === "express" ? 5 : 0;
-  const total = subtotal + shippingCost;
+
+  const discount =
+    appliedCoupon === "SKILLME10" ? subtotal * 0.10 : 0;
+
+  const total = Math.max(
+    0,
+    subtotal - discount + shippingCost
+  );
+
+  // Apply coupon
+  function handleApplyCoupon() {
+    const enteredCode = couponCode.trim().toUpperCase();
+
+    if (enteredCode === "SKILLME10") {
+      setAppliedCoupon("SKILLME10");
+      setCouponMessage("Success! 10% discount applied.");
+      setCouponError(false);
+    } else {
+      setAppliedCoupon("");
+      setCouponMessage("Invalid coupon code. Please try again.");
+      setCouponError(true);
+    }
+  }
+
+  // Remove coupon
+  function handleRemoveCoupon() {
+    setAppliedCoupon("");
+    setCouponCode("");
+    setCouponMessage("");
+    setCouponError(false);
+  }
 
   function handleChange(event) {
     const { name, value } = event.target;
@@ -56,6 +93,7 @@ function Checkout() {
     setSubmitError("");
   }
 
+  // Form validation
   function validateForm() {
     const newErrors = {};
 
@@ -100,6 +138,7 @@ function Checkout() {
     return Object.keys(newErrors).length === 0;
   }
 
+  // Place order
   function handleSubmit(event) {
     event.preventDefault();
 
@@ -125,6 +164,8 @@ function Checkout() {
       payment,
       subtotal,
       shippingCost,
+      couponCode: appliedCoupon,
+      discount,
       total,
       status: "Demo order placed"
     };
@@ -151,6 +192,7 @@ function Checkout() {
       clearCart();
     } catch (error) {
       console.error("Unable to save order:", error);
+
       setSubmitError(
         "We couldn't save your order. Please try again."
       );
@@ -159,8 +201,7 @@ function Checkout() {
     }
   }
 
-  /* ORDER SUCCESS */
-
+  // Order success page
   if (order) {
     return (
       <main className="checkout-success">
@@ -208,6 +249,15 @@ function Checkout() {
               </strong>
             </div>
 
+            {order.discount > 0 && (
+              <div>
+                <span>Coupon ({order.couponCode})</span>
+                <strong>
+                  -{formatPrice(order.discount)}
+                </strong>
+              </div>
+            )}
+
             <div className="success-total">
               <span>Order Total</span>
               <strong>{formatPrice(order.total)}</strong>
@@ -231,8 +281,7 @@ function Checkout() {
     );
   }
 
-  /* EMPTY CART */
-
+  // Empty cart
   if (cartItems.length === 0) {
     return (
       <main className="checkout-empty">
@@ -263,9 +312,7 @@ function Checkout() {
         <section className="checkout-heading">
           <span>ALMOST YOURS</span>
           <h1>Checkout</h1>
-          <p>
-            A few details and your order will be ready.
-          </p>
+          <p>A few details and your order will be ready.</p>
         </section>
 
         <form
@@ -274,8 +321,8 @@ function Checkout() {
           noValidate
         >
           <div className="checkout-form-section">
-            {/* CONTACT */}
 
+            {/* CONTACT INFORMATION */}
             <section className="checkout-card">
               <div className="checkout-section-heading">
                 <span>01</span>
@@ -298,7 +345,9 @@ function Checkout() {
                   required
                 />
                 {errors.fullName && (
-                  <small className="field-error">{errors.fullName}</small>
+                  <small className="field-error">
+                    {errors.fullName}
+                  </small>
                 )}
               </label>
 
@@ -315,7 +364,9 @@ function Checkout() {
                   required
                 />
                 {errors.email && (
-                  <small className="field-error">{errors.email}</small>
+                  <small className="field-error">
+                    {errors.email}
+                  </small>
                 )}
               </label>
 
@@ -334,13 +385,14 @@ function Checkout() {
                   required
                 />
                 {errors.phone && (
-                  <small className="field-error">{errors.phone}</small>
+                  <small className="field-error">
+                    {errors.phone}
+                  </small>
                 )}
               </label>
             </section>
 
-            {/* ADDRESS */}
-
+            {/* DELIVERY ADDRESS */}
             <section className="checkout-card">
               <div className="checkout-section-heading">
                 <span>02</span>
@@ -363,7 +415,9 @@ function Checkout() {
                   required
                 />
                 {errors.address && (
-                  <small className="field-error">{errors.address}</small>
+                  <small className="field-error">
+                    {errors.address}
+                  </small>
                 )}
               </label>
 
@@ -381,7 +435,9 @@ function Checkout() {
                     required
                   />
                   {errors.city && (
-                    <small className="field-error">{errors.city}</small>
+                    <small className="field-error">
+                      {errors.city}
+                    </small>
                   )}
                 </label>
 
@@ -398,7 +454,9 @@ function Checkout() {
                     required
                   />
                   {errors.state && (
-                    <small className="field-error">{errors.state}</small>
+                    <small className="field-error">
+                      {errors.state}
+                    </small>
                   )}
                 </label>
               </div>
@@ -419,7 +477,9 @@ function Checkout() {
                     required
                   />
                   {errors.postalCode && (
-                    <small className="field-error">{errors.postalCode}</small>
+                    <small className="field-error">
+                      {errors.postalCode}
+                    </small>
                   )}
                 </label>
 
@@ -435,14 +495,15 @@ function Checkout() {
                     required
                   />
                   {errors.country && (
-                    <small className="field-error">{errors.country}</small>
+                    <small className="field-error">
+                      {errors.country}
+                    </small>
                   )}
                 </label>
               </div>
             </section>
 
             {/* SHIPPING */}
-
             <section className="checkout-card">
               <div className="checkout-section-heading">
                 <span>03</span>
@@ -488,7 +549,6 @@ function Checkout() {
             </section>
 
             {/* PAYMENT */}
-
             <section className="checkout-card">
               <div className="checkout-section-heading">
                 <span>04</span>
@@ -531,7 +591,6 @@ function Checkout() {
           </div>
 
           {/* ORDER SUMMARY */}
-
           <aside className="checkout-order-summary">
             <span className="summary-eyebrow">YOUR PURCHASE</span>
             <h2>Order Summary</h2>
@@ -559,9 +618,7 @@ function Checkout() {
 
                   <div className="checkout-product-info">
                     <h3>{item.title}</h3>
-                    <p>
-                      {formatPrice(item.price)} each
-                    </p>
+                    <p>{formatPrice(item.price)} each</p>
                     <strong>
                       {formatPrice(
                         Number(item.price || 0) *
@@ -581,9 +638,70 @@ function Checkout() {
             <div className="checkout-summary-row">
               <span>Shipping</span>
               <strong>
-                {shippingCost === 0 ? "FREE" : formatPrice(shippingCost)}
+                {shippingCost === 0
+                  ? "FREE"
+                  : formatPrice(shippingCost)}
               </strong>
             </div>
+
+            {/* COUPON */}
+            <div className="coupon-section">
+              <label htmlFor="couponCode">
+                Have a coupon?
+              </label>
+
+              <div className="coupon-input-row">
+                <input
+                  id="couponCode"
+                  type="text"
+                  value={couponCode}
+                  onChange={(event) => {
+                    setCouponCode(event.target.value);
+                    setCouponMessage("");
+                    setCouponError(false);
+                  }}
+                  placeholder="Enter coupon code"
+                  disabled={Boolean(appliedCoupon)}
+                />
+
+                {appliedCoupon ? (
+                  <button
+                    type="button"
+                    onClick={handleRemoveCoupon}
+                  >
+                    Remove
+                  </button>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleApplyCoupon}
+                    disabled={!couponCode.trim()}
+                  >
+                    Apply
+                  </button>
+                )}
+              </div>
+
+              {couponMessage && (
+                <p
+                  className={
+                    couponError
+                      ? "coupon-error"
+                      : "coupon-success"
+                  }
+                  role="status"
+                >
+                  {couponMessage}
+                </p>
+              )}
+            </div>
+
+            {discount > 0 && (
+              <div className="checkout-summary-row coupon-discount-row">
+                <span>Discount (10%)</span>
+                <strong>-{formatPrice(discount)}</strong>
+              </div>
+            )}
 
             <div className="checkout-grand-total">
               <span>Order Total</span>
@@ -601,7 +719,9 @@ function Checkout() {
               className="place-order-button"
               disabled={isSubmitting}
             >
-              {isSubmitting ? "Placing Order..." : "Place Demo Order →"}
+              {isSubmitting
+                ? "Placing Order..."
+                : "Place Demo Order →"}
             </button>
 
             <p className="checkout-secure-note">
